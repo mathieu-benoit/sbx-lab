@@ -98,7 +98,9 @@ That one secret is enough for Copilot: in the cloud, it covers both `GH_TOKEN` a
 
 The cloud has its own policy: the Locked Down policy and the rules from the *Network policies* module stay on your machine. It has two scopes: your **account**, whose default your cloud sandboxes start from, and each **sandbox**.
 
-1. Look at your account's policy. In the real lab, yours may show another default, or rules, if you or your organization set them:
+Since `sbx` v0.55, the account scope is stored in your **Docker governance policy**, which you can also manage at [app.docker.com](https://app.docker.com). According to the release notes, that policy also applies to your local sandboxes.
+
+1. Look at your account's policy. In the real lab, yours may show another default, or rules, if you or your organization set them. The first time you run a cloud policy command with `sbx` v0.55, it moves your existing cloud policy to the governance policy and says so before the list: `Your cloud network policy was written to your Docker governance policy`, followed by `Before:` and `Now:` lines:
 
     ```bash id=host terminal-id=t2
     sbx --cloud policy ls
@@ -110,7 +112,7 @@ The cloud has its own policy: the Locked Down policy and the rules from the *Net
     sbx --cloud policy init deny-all
     ```
 
-    > **Warning:** this changes the default for **all** the cloud sandboxes of your Docker account, not only this lab's. Add `--sandbox <name>` to set the default of one sandbox only.
+    > **Warning:** this changes your Docker governance policy: the default for **all** the cloud sandboxes of your Docker account, not only this lab's, and, according to the release notes, for your local sandboxes too. Add `--sandbox <name>` to set the default of one sandbox only.
 
 3. Your sandbox's own policy adds to this default: the rules its **kits** declare, and the ones you add for it, with `--allow-network` or `--deny-network` on `sbx --cloud create`, or later with `--sandbox <name>`. You'll check them once the sandbox exists.
 
@@ -168,7 +170,7 @@ The cloud has its own policy: the Locked Down policy and the rules from the *Net
     sbx --cloud policy rm network --sandbox devboard-cloud --resource docker.com:443 --force
     ```
 
-    > **Note:** `sbx --cloud policy allow network <host>` without `--sandbox` changes your **account** policy, which applies to all your cloud sandboxes. Prefer `--sandbox`, or `--allow-network` on `sbx --cloud create`. The cloud policy is network-only: HTTP method and path rules aren't supported.
+    > **Note:** `sbx --cloud policy allow network <host>` without `--sandbox` changes your **account** policy, your Docker governance policy, which applies to all your cloud sandboxes (and, since `sbx` v0.55, to your local ones). Prefer `--sandbox`, or `--allow-network` on `sbx --cloud create`. The cloud policy is network-only: HTTP method and path rules aren't supported.
 
 ## Bring the code and put the agent to work
 

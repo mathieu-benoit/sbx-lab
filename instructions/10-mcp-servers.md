@@ -103,7 +103,7 @@ graph LR
     The sandbox and the server share the name `dhi`: `--name dhi` names the sandbox, and `--static-mcp dhi` starts the sandbox's MCP gateway with **exactly this server**, and without the discovery tools an agent could use to find and add servers by itself. You decide which servers it gets. `--kit ./kits/devboard` adds the [DevBoard kit](02-kits.md#build-your-own-kit), whose rules open Docker Hub and `dhi.io`, where the scanners read the images. `--kit ./kits/trivy` adds the [Trivy kit](02-kits.md#a-kit-with-its-own-image-trivy) from the Kits module. The first time, `sbx` builds the kit's image, which downloads and checks Trivy (about a minute). `--kit sbx/scout-cli` adds Docker's [`sbx/scout-cli`](https://hub.docker.com/r/sbx/scout-cli) kit, published on Docker Hub as an OCI image, like the [built-in agent kits](02-kits.md#the-built-in-agent-kits-are-oci-images): the `docker scout` CLI plugin, and network rules for the Docker Scout service, for this sandbox only. You'll use both scanners at the end of this module.
 
     > [!NOTE]
-    > The Scout kit can sign in to Docker Scout with your `sbx login`. If `sbx create` prints `WARN: required credential has no binding`, the sandbox started without your sign-in: Scout still analyzes public images, such as the ones in this module.
+    > The Scout kit can sign in to Docker Scout with your `sbx login`. If `sbx create` prints `WARN: required credential has no binding` (`sbx` v0.55 adds `WARN: no credential resolved for required service` and `WARN: required credential not found for service`), the sandbox started without your sign-in: Scout still analyzes public images, such as the ones in this module.
 
     Check what the gateway was given:
 
@@ -137,7 +137,7 @@ graph LR
     > Most hardened images come in two variants. The **runtime** image is minimal: no shell, no package manager. The **`-dev`** variant adds them (pip, npm, a shell…) for building, and is meant for the build stage of a multi-stage Dockerfile. Because DevBoard's Dockerfiles install packages, an agent left to choose tends to pick the `-dev` variants, which is why the prompt asks for the runtime image. The difference shows in a scan of the Debian-based images: `dhi.io/python:3.12-debian13-dev` had 414 vulnerabilities in our test, against 54 for `dhi.io/python:3.12`.
 
     > [!NOTE]
-    > The CVE counts the agent reports come from the DHI catalog's scan summary (read through the MCP server), so they won't match the Trivy numbers below, which come from scanning the images yourself with Trivy's database and the VEX statements. For example, the catalog reported 1 high CVE for `dhi.io/python:3.12-alpine` in our test (Python 3.12.16 on Alpine 3.24), while the Trivy scan below finds 0. Two scanners, two data sources, two sets of numbers: compare the hardened image with the original within one source, not across them.
+    > The CVE counts the agent reports come from the DHI catalog's scan summary (read through the MCP server), so they won't match the Trivy numbers below, which come from scanning the images yourself with Trivy's database and the VEX statements. For example, the catalog reported 8 CVEs, 3 of them high, for `dhi.io/python:3.12-alpine` in our test (Python 3.12.16 on Alpine 3.24), while the Trivy scan below finds 0. Two scanners, two data sources, two sets of numbers: compare the hardened image with the original within one source, not across them.
 
     > [!IMPORTANT]
     > The DHI server also has tools that change things (creating and removing mirrors in your Docker organization). The prompt only asks the agent to look things up, and to list the tools it called: check that list.
@@ -176,13 +176,13 @@ Before switching DevBoard's Dockerfiles to the hardened images, measure what you
     ```none id=sandbox
     | Image                     | Vulnerabilities | Critical | High |
     |---------------------------|-----------------|----------|------|
-    | python:3.12-slim          | 104             | 0        | 15   |
+    | python:3.12-slim          | 110             | 0        | 20   |
     | dhi.io/python:3.12-alpine | 0               | 0        | 0    |
-    | node:22-alpine            | 25              | 0        | 6    |
+    | node:22-alpine            | 24              | 0        | 6    |
     | dhi.io/node:22-alpine     | 0               | 0        | 0    |
     ```
 
-    Without the VEX statements, Trivy reports 238, 0, 34 and 0: it counts every published CVE that matches a package version, whether or not it affects the image.
+    Without the VEX statements, Trivy reports 235 for `python:3.12-slim` and 34 for `node:22-alpine`: it counts every published CVE that matches a package version, whether or not it affects the image.
 
     The agent may also point out that moving the backend from `python:3.12-slim` (Debian) to an Alpine image changes the C library (glibc to musl): check that the backend's Python packages still install and run before you switch.
 
@@ -228,8 +228,8 @@ The scanner read the images, not your machine: the agent ran it inside its sandb
                        │       Analyzed Image        │    Comparison Image
     ───────────────────┼─────────────────────────────┼─────────────────────────────
      Target            │  dhi.io/python:3.12-alpine  │  python:3.12-slim
-       vulnerabilities │    0C     1H     0M     0L  │    0C     8H    13M    28L
-                       │           -7    -13    -28  │
+       vulnerabilities │    0C     5H    12M     4L  │    0C     0H     6M    29L     1?
+                       │           +5     +6    -25     -1  │
        size            │ 19 MB (-25 MB)              │ 43 MB
        packages        │ 48 (-76)                    │ 124
     ```
@@ -239,10 +239,12 @@ The scanner read the images, not your machine: the agent ran it inside its sandb
     ```none id=sandbox
     |                           | python:3.12-slim | dhi.io/python:3.12-alpine | node:22-alpine | dhi.io/node:22-alpine |
     |---------------------------|------------------|---------------------------|----------------|-----------------------|
-    | Vulnerabilities (C/H/M/L) | 0/8/13/28        | 0/1/0/0                   | 1/15/13/1      | 0/0/0/0               |
-    | Size                      | 43 MB            | 19 MB (-25 MB)            | 61 MB          | 38 MB (-24 MB)        |
+    | Vulnerabilities (C/H/M/L) | 0/0/6/29         | 0/5/12/4                  | 1/15/13/1      | 0/2/3/0               |
+    | Size                      | 43 MB            | 19 MB (-25 MB)            | 61 MB          | 37 MB (-24 MB)        |
     | Packages                  | 124              | 48 (-76)                  | 212            | 11 (-201)             |
     ```
+
+    Read the counts, not just the totals. For Node, the hardened image removes the critical CVE and most of the high ones. For Python, Scout found fewer CVEs in total in the hardened image, but more high ones (5 against 0, one of them in `sqlite`, with no fix yet), while Trivy with the VEX statements found none. When two tools disagree like this, look at the CVEs themselves before you decide.
 
     Beyond the numbers, the comparison lists the packages each image adds or removes. The agent may point out that the hardened Node image has no npm or yarn: building the frontend needs a `-dev` variant in the build stage, as the note on variants above says.
 

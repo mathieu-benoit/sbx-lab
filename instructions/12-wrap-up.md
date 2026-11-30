@@ -47,10 +47,14 @@ graph LR
 
 If you did the [Cloud sandboxes](11-cloud-sandboxes.md) module, you removed its sandbox at the end of it: `sbx --cloud ls` should show `No sandboxes found`. The steps below are for your machine.
 
-Remove the sandboxes created during the lab, along with everything inside them (images, containers, and data):
+Remove the sandboxes created during the lab, along with everything inside them (images, containers, and data). `sbx rm` doesn't remove a running sandbox, and `quickstart` is probably still running, so stop them all first (stopping one that is already stopped is fine):
 
 ```bash id=host terminal-id=terminal-2
 sbx ls
+sbx stop quickstart fix-bugs add-search add-notif dhi
+```
+
+```bash id=host terminal-id=terminal-2
 sbx rm quickstart fix-bugs add-search add-notif dhi
 ```
 
@@ -58,10 +62,13 @@ sbx rm quickstart fix-bugs add-search add-notif dhi
 sbx rm shell-demo
 ```
 
-`sbx rm` asks for confirmation (add `--force` to skip it). `shell-demo` is the sandbox from the network policies module. `sbx prune` removes all stopped sandboxes at once, including ones that aren't from this lab, so use it with care.
+`sbx rm` asks for confirmation. `--force` skips it and also removes running sandboxes. `shell-demo` is the sandbox from the network policies module. `sbx prune` removes all stopped sandboxes at once, including ones that aren't from this lab, so use it with care.
 
 > [!NOTE]
 > For the three clone-mode sandboxes (`fix-bugs`, `add-search`, `add-notif`), `sbx rm` warns that commits made inside them are lost unless you fetched them first. You did, and you merged them, so you lose nothing. Fetched branches are also kept in your repository under `refs/sandboxes/<name>/*` after removal, and `git branch <local-name> refs/sandboxes/<name>/main` recovers one.
+
+> [!TIP]
+> Removing the sandboxes keeps the sandbox images, so your next sandboxes start in seconds. To see how much disk `sbx` uses, run `sbx df`. To free space, preview what would go with `sbx template prune --dry-run` (by default, unused untagged images; images in use are protected), then run it without `--dry-run`.
 
 If you don't want to keep the DHI MCP server, remove its registration:
 

@@ -82,7 +82,7 @@ sbx port unpublish quickstart 8000:8000
 
 > **Important:** services inside the sandbox must listen on `0.0.0.0`, not `127.0.0.1`. Many development servers default to `127.0.0.1`, which is why the prompt in the previous module explicitly asks the agent to bind to `0.0.0.0`.
 
-> **Important:** ports are only reachable while the sandbox is running. A sandbox stops when no agent session is attached, so keep your agent session open, or start it without a session with `sbx run --detach --name quickstart`. Published ports are restored when the sandbox restarts: while it is stopped, `sbx port ls quickstart` shows `No published ports`, and the list comes back once it runs again.
+> **Important:** ports are only reachable while the sandbox is running. A sandbox stops when no agent session is attached, so keep your agent session open, or start it without a session with `sbx run --detach --name quickstart`. Published ports are kept and restored when the sandbox restarts: while it is stopped, `sbx port ls quickstart` lists them with a `STATUS` column showing `○ inactive`, and they work again once it runs.
 
 ## Publish a port from a kit
 

@@ -91,13 +91,13 @@ graph LR
     With `HOST_PORT:SANDBOX_PORT`, it removes that one mapping. With only the sandbox port (`sbx port unpublish quickstart 8000`), it removes every host port mapped to it. Publish it again with `sbx port publish quickstart 8000:8000` before you move on: the frontend needs it.
 
 > [!NOTE]
-> Older guides use `sbx ports <SANDBOX> --publish` and `--unpublish`. That command still works in `sbx` v0.54 but is deprecated, and prints a warning telling you to use `sbx port` instead.
+> Older guides use `sbx ports <SANDBOX> --publish` and `--unpublish`. That command still works in `sbx` v0.55 but is deprecated, and prints a warning telling you to use `sbx port` instead.
 
 > [!IMPORTANT]
 > Services inside the sandbox must listen on `0.0.0.0`, not `127.0.0.1`. Many development servers default to `127.0.0.1`, which is why the prompt in the previous module explicitly asks the agent to bind to `0.0.0.0`.
 
 > [!IMPORTANT]
-> Ports are only reachable while the sandbox is running. A sandbox stops when no agent session is attached, so keep your agent session open, or start it without a session with `sbx run --detach --name quickstart`. Published ports are restored when the sandbox restarts: while it is stopped, `sbx port ls quickstart` shows `No published ports`, and the list comes back once it runs again.
+> Ports are only reachable while the sandbox is running. A sandbox stops when no agent session is attached, so keep your agent session open, or start it without a session with `sbx run --detach --name quickstart`. Published ports are kept and restored when the sandbox restarts: while it is stopped, `sbx port ls quickstart` lists them with a `STATUS` column showing `○ inactive`, and they work again once it runs.
 
 ## Publish a port from a kit
 

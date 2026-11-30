@@ -69,6 +69,7 @@ state:
     port: false
     report: false
     local: false              # devboard-local, the copy sbx move brought to your machine
+    policyMigrated: false     # sbx v0.55 moved the account policy to Docker governance
 
 settings:
   pace:
@@ -260,7 +261,22 @@ scenarios:
       stderr: ["curl: (56) CONNECT tunnel failed, response 403"]
       exit: 56
 
-  # `sbx --cloud policy ls` with no sandbox: the account's policy.
+  # `sbx --cloud policy ls` with no sandbox: the account's policy. The first cloud
+  # policy command with sbx v0.55 moves it to the Docker governance policy.
+  - id: cloud-policy-ls-account-migrate
+    when:
+      command: [sbx, ls]
+      args: { --cloud: "policy", 0: false }
+      state: { cloud.policyMigrated: false }
+    then:
+      state: { cloud.policyMigrated: true }
+      output:
+        - "Your cloud network policy was written to your Docker governance policy, which you manage at https://app.docker.com"
+        - "  Before:  none"
+        - "  Now:     deny-all"
+        - "  Default:  deny-all"
+        - "No allow or deny rules"
+
   - id: cloud-policy-ls-account
     when:
       command: [sbx, ls]
@@ -1022,7 +1038,7 @@ scenarios:
         - "    - xhigh"
         - "    - max"
         - "sandbox:"
-        - "  image: docker.io/sbx/copilot@sha256:9e062b87..."
+        - "  image: docker.io/sbx/copilot@sha256:befc4266..."
         - "  entrypoint:"
         - "  - copilot"
         - "  command:"
@@ -1045,7 +1061,7 @@ scenarios:
         - "  Display:            GitHub Copilot"
         - "  Description:        GitHub Copilot CLI, GitHub's agentic coding CLI."
         - "  Binary:             copilot"
-        - "  Template:           docker.io/sbx/copilot@sha256:9e062b87..."
+        - "  Template:           docker.io/sbx/copilot@sha256:befc4266..."
         - "  Run Options:        --yolo"
         - "  Arguments:"
         - '    model:            Copilot model to use (settings.json `model`); empty keeps the CLI default (default "", matching ^[A-Za-z0-9._/:-]*$)'
@@ -1061,14 +1077,14 @@ scenarios:
       output:
         - "Name:      docker.io/sbx/copilot:latest"
         - "MediaType: application/vnd.oci.image.index.v1+json"
-        - "Digest:    sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "Digest:    sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - ""
         - "Manifests:"
-        - "  Name:        docker.io/sbx/copilot:latest@sha256:2bf4b18c84fd1f7bb73689ff3ef62068a5a4dcd9ec188ae7d8bd3b0a3f9622d7"
+        - "  Name:        docker.io/sbx/copilot:latest@sha256:12637858e0b9a39d5cd289ce37bc30b36e4423a4b95e45db307a09d8f5a94748"
         - "  MediaType:   application/vnd.oci.image.manifest.v1+json"
         - "  Platform:    linux/arm64"
         - ""
-        - "  Name:        docker.io/sbx/copilot:latest@sha256:3a2aa5c6b084f4c3ef61b0df180556dc5c4ddb95366919563468337ae502abf6"
+        - "  Name:        docker.io/sbx/copilot:latest@sha256:b06d3704ae43f60773c5c0cd10ae8331250e9cf9f2c920874f1b268f9acd55be"
         - "  MediaType:   application/vnd.oci.image.manifest.v1+json"
         - "  Platform:    linux/amd64"
 
@@ -1213,13 +1229,13 @@ scenarios:
         - "SANDBOX"
         - "  Name:       quickstart"
         - "  Agent:      copilot"
-        - "  Kits:       docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Kits:       docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "              ./kits/devboard"
         - "  Workspace:  ~/sbx-lab/project (rw)"
         - "  Skills:     0 entries · linked, read-only"
         - "    Source:   ~/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills"
         - "    Target:   /home/agent/.copilot/skills"
-        - "  Image:      docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Image:      docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "  CPU:        8"
         - "  Memory:     16 GiB"
         - ""
@@ -1228,22 +1244,24 @@ scenarios:
         - ""
         - "AGENT"
         - "    assembling kit image from 2 kits"
-        - "    loading kit image docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "    loading kit image docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "    loading kit image ~/sbx-lab/project/kits/devboard"
         - "  ✓ assembled kit image (3 layers)"
-        - "    setting 2 environment variables"
-        - "      +COPILOT_GITHUB_TOKEN +GH_TOKEN"
-        - "    running 3 install commands"
+        - "    setting 4 environment variables"
+        - "      +COPILOT_GITHUB_TOKEN +COPILOT_KIT_MODEL (+2 more)"
+        - "    running 4 install commands"
         - "      $ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0)"
         - "      ✓ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0, 5ms)"
         - "      $ Copilot config with trusted workspace folder (kit=copilot, user=agent)"
         - "      ✓ Copilot config with trusted workspace folder (kit=copilot, user=agent, 6ms)"
+        - "      $ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent)"
+        - "      ✓ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent, 5ms)"
         - "      $ Install Python 3, venv and pip (kit=devboard, user=0)"
         - { text: "      ✓ Install Python 3, venv and pip (kit=devboard, user=0, 6.1s)", delay: pull }
-        - "      view install logs: ls /var/log/sbx-kits"
+        - "      view install logs in the sandbox: ls /var/log/sbx-kits"
         - "    registering 1 startup command, run on every container start"
         - "      ○ Register the sandbox MCP gateway in ~/.copilot/mcp-config.j… (kit=copilot, user=agent)"
-        - "      view startup log: cat /var/log/sbx-kit-startup.log"
+        - "      view startup log in the sandbox: cat /var/log/sbx-kit-startup.log"
         - ""
         - "  ✓ Created sandbox quickstart"
         - "      try: sbx run --name quickstart"
@@ -1290,7 +1308,7 @@ scenarios:
         - "SANDBOX"
         - "  Name:       dhi"
         - "  Agent:      copilot"
-        - "  Kits:       docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Kits:       docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "              ./kits/devboard"
         - "              ./kits/trivy"
         - "              sbx/scout-cli"
@@ -1299,7 +1317,7 @@ scenarios:
         - "  Skills:     0 entries · linked, read-only"
         - "    Source:   ~/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills"
         - "    Target:   /home/agent/.copilot/skills"
-        - "  Image:      docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Image:      docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "  CPU:        8"
         - "  Memory:     16 GiB"
         - ""
@@ -1308,24 +1326,26 @@ scenarios:
         - ""
         - "AGENT"
         - "    assembling kit image from 4 kits"
-        - "    loading kit image docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "    loading kit image docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "    loading kit image ~/sbx-lab/project/kits/devboard"
         - "    loading kit image ~/sbx-lab/project/kits/trivy"
         - "    loading kit image docker.io/sbx/scout-cli:1.30.0-0"
         - "  ✓ assembled kit image (7 layers)"
         - "    setting 3 environment variables"
         - "      +COPILOT_GITHUB_TOKEN +DOCKER_SCOUT_HUB_TOKEN +GH_TOKEN"
-        - "    running 3 install commands"
+        - "    running 4 install commands"
         - "      $ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0)"
         - "      ✓ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0, 5ms)"
         - "      $ Copilot config with trusted workspace folder (kit=copilot, user=agent)"
         - "      ✓ Copilot config with trusted workspace folder (kit=copilot, user=agent, 6ms)"
+        - "      $ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent)"
+        - "      ✓ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent, 5ms)"
         - "      $ Install Python 3, venv and pip (kit=devboard, user=0)"
         - { text: "      ✓ Install Python 3, venv and pip (kit=devboard, user=0, 6.1s)", delay: pull }
-        - "      view install logs: ls /var/log/sbx-kits"
+        - "      view install logs in the sandbox: ls /var/log/sbx-kits"
         - "    registering 1 startup command, run on every container start"
         - "      ○ Register the sandbox MCP gateway in ~/.copilot/mcp-config.j… (kit=copilot, user=agent)"
-        - "      view startup log: cat /var/log/sbx-kit-startup.log"
+        - "      view startup log in the sandbox: cat /var/log/sbx-kit-startup.log"
         - ""
         - "  ✓ Created sandbox dhi"
         - "      try: sbx run --name dhi"
@@ -1358,14 +1378,14 @@ scenarios:
         - "SANDBOX"
         - "  Name:       ports-demo"
         - "  Agent:      copilot"
-        - "  Kits:       docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Kits:       docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "              ./kits/devboard"
         - "              ./kits/api-port"
         - "  Workspace:  ~/sbx-lab/project (rw)"
         - "  Skills:     0 entries · linked, read-only"
         - "    Source:   ~/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills"
         - "    Target:   /home/agent/.copilot/skills"
-        - "  Image:      docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "  Image:      docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "  CPU:        8"
         - "  Memory:     16 GiB"
         - ""
@@ -1374,23 +1394,25 @@ scenarios:
         - ""
         - "AGENT"
         - "    assembling kit image from 3 kits"
-        - "    loading kit image docker.io/sbx/copilot@sha256:9e062b8791ec1ef5bc6a482c35bca217c07f78597a0bb0659fad05d14029aa4b"
+        - "    loading kit image docker.io/sbx/copilot@sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd"
         - "    loading kit image ~/sbx-lab/project/kits/api-port"
         - "    loading kit image ~/sbx-lab/project/kits/devboard"
         - "  ✓ assembled kit image (4 layers)"
-        - "    setting 2 environment variables"
-        - "      +COPILOT_GITHUB_TOKEN +GH_TOKEN"
-        - "    running 3 install commands"
+        - "    setting 4 environment variables"
+        - "      +COPILOT_GITHUB_TOKEN +COPILOT_KIT_MODEL (+2 more)"
+        - "    running 4 install commands"
         - "      $ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0)"
         - "      ✓ Ensure .copilot is owned by agent before bind mounts and th… (kit=copilot, user=0, 5ms)"
         - "      $ Copilot config with trusted workspace folder (kit=copilot, user=agent)"
         - "      ✓ Copilot config with trusted workspace folder (kit=copilot, user=agent, 6ms)"
+        - "      $ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent)"
+        - "      ✓ Write the model and reasoning effort kit arguments to ~/.co… (kit=copilot, user=agent, 5ms)"
         - "      $ Install Python 3, venv and pip (kit=devboard, user=0)"
         - { text: "      ✓ Install Python 3, venv and pip (kit=devboard, user=0, 6.1s)", delay: pull }
-        - "      view install logs: ls /var/log/sbx-kits"
+        - "      view install logs in the sandbox: ls /var/log/sbx-kits"
         - "    registering 1 startup command, run on every container start"
         - "      ○ Register the sandbox MCP gateway in ~/.copilot/mcp-config.j… (kit=copilot, user=agent)"
-        - "      view startup log: cat /var/log/sbx-kit-startup.log"
+        - "      view startup log in the sandbox: cat /var/log/sbx-kit-startup.log"
         - { text: "  ✓ 8000/tcp4 — published localhost:60000 -> 8000/tcp4", delay: short }
         - ""
         - "  ✓ Created sandbox ports-demo"
@@ -1922,17 +1944,17 @@ scenarios:
         - "  Arguments:"
         - "    repository=python"
         - { text: "  Result:", delay: work }
-        - "    python: Alpine runtime tag 3.12-alpine (Python 3.12.16, Alpine 3.24), 1 known CVE (high). The -dev variants add pip and a shell."
+        - "    python: Alpine runtime tag 3.12-alpine (Python 3.12.16, Alpine 3.24), 8 known CVEs (3 high). The -dev variants add pip and a shell."
         - ""
         - "→ Calling MCP tool: mcp-gateway-dhi_get_repository"
         - "  Arguments:"
         - "    repository=node"
         - { text: "  Result:", delay: work }
-        - "    node: Alpine runtime tag 22-alpine, 0 known CVEs. The -dev variants add npm and a shell."
+        - "    node: Alpine runtime tag 22-alpine (Node 22.23.5, Alpine 3.24), 5 known CVEs (2 high). The -dev variants add npm and a shell."
         - ""
         - "Alpine runtime hardened images (not -dev):"
-        - "  backend   python:3.12-slim  ->  dhi.io/python:3.12-alpine  1 known CVE (high)"
-        - "  frontend  node:22-alpine    ->  dhi.io/node:22-alpine      0 known CVEs"
+        - "  backend   python:3.12-slim  ->  dhi.io/python:3.12-alpine  8 known CVEs (3 high)"
+        - "  frontend  node:22-alpine    ->  dhi.io/node:22-alpine      5 known CVEs (2 high)"
         - ""
         - "Tools I called: mcp-gateway-dhi_get_repository (x2). I did not call any tool that changes your organization."
 
@@ -1956,8 +1978,8 @@ scenarios:
         - "                     │       Analyzed Image        │    Comparison Image"
         - "  ───────────────────┼─────────────────────────────┼─────────────────────────────"
         - "   Target            │  dhi.io/python:3.12-alpine  │  python:3.12-slim"
-        - "     vulnerabilities │    0C     1H     0M     0L  │    0C     8H    13M    28L"
-        - "                     │           -7    -13    -28  │"
+        - "     vulnerabilities │    0C     5H    12M     4L  │    0C     0H     6M    29L     1?"
+        - "                     │           +5     +6    -25     -1  │"
         - "     size            │ 19 MB (-25 MB)              │ 43 MB"
         - "     packages        │ 48 (-76)                    │ 124"
         - "  ..."
@@ -1967,11 +1989,12 @@ scenarios:
         - ""
         - "|                           | python:3.12-slim | dhi.io/python:3.12-alpine | node:22-alpine | dhi.io/node:22-alpine |"
         - "|---------------------------|------------------|---------------------------|----------------|-----------------------|"
-        - "| Vulnerabilities (C/H/M/L) | 0/8/13/28        | 0/1/0/0                   | 1/15/13/1      | 0/0/0/0               |"
-        - "| Size                      | 43 MB            | 19 MB (-25 MB)            | 61 MB          | 38 MB (-24 MB)        |"
+        - "| Vulnerabilities (C/H/M/L) | 0/0/6/29         | 0/5/12/4                  | 1/15/13/1      | 0/2/3/0               |"
+        - "| Size                      | 43 MB            | 19 MB (-25 MB)            | 61 MB          | 37 MB (-24 MB)        |"
         - "| Packages                  | 124              | 48 (-76)                  | 212            | 11 (-201)             |"
         - ""
-        - "- Python: Debian packages (deb) give way to Alpine 3.24 ones (apk); one High remains in the hardened image."
+        - "- Python: Debian packages (deb) give way to Alpine 3.24 ones (apk); fewer CVEs in total, but 5 High in the"
+        - "  hardened image (one in sqlite, no fix yet) against 0 in python:3.12-slim."
         - "- Node: the hardened image drops npm, yarn and busybox extras; the base image's Critical (in zlib) is gone."
         - "- DevBoard: the hardened images have no package manager, and the Node one has no npm or yarn: the frontend's"
         - "  build stage needs a -dev variant. I didn't change any file."
@@ -1987,20 +2010,20 @@ scenarios:
       output:
         - "● $ scan-images python:3.12-slim dhi.io/python:3.12-alpine node:22-alpine dhi.io/node:22-alpine"
         - "  Downloading the vulnerability database (about 130 MB) and the VEX statements..."
-        - { text: "  python:3.12-slim           104 vulnerabilities (0 critical, 15 high)", delay: scan }
+        - { text: "  python:3.12-slim           110 vulnerabilities (0 critical, 20 high)", delay: scan }
         - { text: "  dhi.io/python:3.12-alpine  0 vulnerabilities (0 critical, 0 high)", delay: scan }
-        - { text: "  node:22-alpine             25 vulnerabilities (0 critical, 6 high)", delay: scan }
+        - { text: "  node:22-alpine             24 vulnerabilities (0 critical, 6 high)", delay: scan }
         - { text: "  dhi.io/node:22-alpine      0 vulnerabilities (0 critical, 0 high)", delay: scan }
         - ""
         - "| Image                     | Role                | Vulnerabilities | Critical | High |"
         - "|---------------------------|---------------------|-----------------|----------|------|"
-        - "| python:3.12-slim          | backend (current)   | 104             | 0        | 15   |"
+        - "| python:3.12-slim          | backend (current)   | 110             | 0        | 20   |"
         - "| dhi.io/python:3.12-alpine | backend (hardened)  | 0               | 0        | 0    |"
-        - "| node:22-alpine            | frontend (current)  | 25              | 0        | 6    |"
+        - "| node:22-alpine            | frontend (current)  | 24              | 0        | 6    |"
         - "| dhi.io/node:22-alpine     | frontend (hardened) | 0               | 0        | 0    |"
         - ""
-        - "What switching would gain: the backend goes from 104 to 0 known vulnerabilities (15 high),"
-        - "the frontend from 25 to 0 (6 high): a smaller attack surface and less noise in future scans."
+        - "What switching would gain: the backend goes from 110 to 0 known vulnerabilities (20 high),"
+        - "the frontend from 24 to 0 (6 high): a smaller attack surface and less noise in future scans."
         - ""
         - "Caveat: python:3.12-slim (Debian) to Alpine changes the C library (glibc to musl). Check that"
         - "the backend's Python packages still install and run before switching. I didn't change any file."
