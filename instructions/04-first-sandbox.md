@@ -69,16 +69,16 @@ graph LR
     The output shows both kits being assembled, then the install commands, including the one from your kit:
 
     ```none id=host
-      Kits:       docker.io/sbx/copilot@sha256:9e062b87...
+      Kits:       docker.io/sbx/copilot@sha256:befc4266...
                   ./kits/devboard
       ...
-        running 3 install commands
+        running 4 install commands
           ...
           $ Install Python 3, venv and pip (kit=devboard, user=0)
     ```
 
     > [!NOTE]
-    > If you get an error saying that the `quickstart` sandbox already exists, remove it with `sbx rm quickstart` and run the command again.
+    > If you get an error saying that the `quickstart` sandbox already exists, remove it with `sbx rm --force quickstart` and run the command again. `--force` skips the confirmation, and `sbx` refuses to remove a running sandbox without it.
 
 3. Confirm that it was created by listing all sandboxes:
 

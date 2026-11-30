@@ -57,7 +57,7 @@ graph LR
     sbx create --name quickstart --kit ./kits/devboard copilot .
     ```
 
-    The output shows both kits being assembled, then the install commands, including the one from your kit. If you get an error saying that the `quickstart` sandbox already exists, remove it with `sbx rm quickstart` and run the command again.
+    The output shows both kits being assembled, then the install commands, including the one from your kit. If you get an error saying that the `quickstart` sandbox already exists, remove it with `sbx rm --force quickstart` and run the command again. `--force` skips the confirmation, and `sbx` refuses to remove a running sandbox without it.
 
 3. Confirm that it was created by listing all sandboxes:
 
