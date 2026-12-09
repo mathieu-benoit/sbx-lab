@@ -74,6 +74,8 @@ Kits, `--kit-arg`, `sbx exec` and the agents themselves work the same way. Use *
     sbx --cloud diagnose
     ```
 
+    > **Note:** Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy.
+
 2. List your cloud sandboxes. `sbx ls` still lists `quickstart` and the others, but `--cloud` switches the whole command to the cloud backend, with its own sandboxes, secrets, network policy and templates:
 
     ```bash id=host terminal-id=t2
@@ -114,7 +116,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
 
     > **Warning:** this changes your Docker governance policy: the default for **all** the cloud sandboxes of your Docker account, not only this lab's, and, according to the release notes, for your local sandboxes too. Add `--sandbox <name>` to set the default of one sandbox only.
 
-3. Your sandbox's own policy adds to this default: the rules its **kits** declare, and the ones you add for it, with `--allow-network` or `--deny-network` on `sbx --cloud create`, or later with `--sandbox <name>`. You'll check them once the sandbox exists.
+3. Your sandbox's own policy adds to this default: the rules its **kits** declare, and the ones you add for it, with `--allow-network` or `--deny-network` on `sbx --cloud create`, or later with `--sandbox <name>`. You'll check them once the sandbox exists. Since `sbx` v0.56, these options also work when your policy is managed by Docker governance, for organization members too (for a sandbox created with `sbx` v0.56 or later).
 
 ## Create a cloud sandbox
 

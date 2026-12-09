@@ -70,6 +70,9 @@ sbx rm shell-demo
 > [!TIP]
 > Removing the sandboxes keeps the sandbox images, so your next sandboxes start in seconds. To see how much disk `sbx` uses, run `sbx df`. To free space, preview what would go with `sbx template prune --dry-run` (by default, unused untagged images; images in use are protected), then run it without `--dry-run`.
 
+> [!TIP]
+> Since `sbx` v0.56, the persistent volumes of a kit belong to the sandbox's **name** and survive `sbx rm`. The lab's kits declare none, so `sbx volume ls` should say `No retained local volumes found`. If it lists volumes from your other work, remove the ones you don't need with `sbx volume rm`.
+
 If you don't want to keep the DHI MCP server, remove its registration:
 
 ```bash id=host terminal-id=terminal-2

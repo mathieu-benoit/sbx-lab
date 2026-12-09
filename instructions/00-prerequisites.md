@@ -71,7 +71,7 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     sbx version
     ```
 
-    Expected output: a version string such as `sbx version v0.55.0 <commit> (build <id>)`. The lab was tested with v0.55.0; if your version is older, update `sbx` first.
+    Expected output: a version string such as `sbx version v0.56.0 <commit> (build <id>)`. The lab was tested with v0.56.0; if your version is older, update `sbx` first.
 
 2. Sign in to Docker (skip this if you are already signed in):
 
@@ -91,6 +91,9 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     ```
 
     Each check is marked ✓ (passed), ✗ (failed) or ⊘ (skipped). The checks under **INSTALLATION**, **PLATFORM** and **CONNECTION** (daemon, virtualization, authentication, global network policy) must pass. A ✗ on an optional item, such as **SSH client config**, does not affect this lab and can be ignored.
+
+    > [!NOTE]
+    > On Linux, sandboxes need KVM: if `/dev/kvm` is missing or your user can't access it, `sbx create` fails and explains how to enable it. Run `sbx` as your normal user, not as `root` (`sudo`): `sbx diagnose` warns about it, and a sandbox with a workspace can't start as root.
 
 4. This lab assumes that your Docker account is **not** subject to organization AI Governance policies. Check the configured policies:
 
@@ -119,6 +122,9 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     ```
 
     You commit the agents' work locally during the lab, but you never push it, so you don't need a fork. Skip this step if you already have a clone, for example because you started this page with `./labspace-local/start.sh`: its terminal opens in the root of your clone.
+
+    > [!TIP]
+    > On Windows with WSL, run `sbx` and clone the repository on the **same side**: `sbx.exe` with a clone in Windows, or `sbx` inside WSL with a clone in the Linux filesystem (`~/sbx-lab`). Since `sbx` v0.56, `sbx create` and `sbx run` stop and ask for confirmation when the workspace is across that boundary (a `\\wsl.localhost\...` path with `sbx.exe`, or `/mnt/c/...` with `sbx` in WSL), and refuse when there is no terminal to answer.
 
 6. From the root of the repository, download the two sandbox images the lab uses by creating, then removing, a sandbox of each kind:
 

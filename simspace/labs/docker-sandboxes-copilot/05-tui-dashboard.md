@@ -1,6 +1,6 @@
 # The interactive TUI dashboard
 
-Running `sbx` with no arguments opens the TUI (Terminal User Interface).
+Running `sbx` with no arguments, or `sbx tui`, opens the TUI (Terminal User Interface).
 
 ```mermaid
 graph LR

@@ -75,7 +75,7 @@ Run the commands of this module from the root of the repository.
       Display:            GitHub Copilot
       Description:        GitHub Copilot CLI, GitHub's agentic coding CLI.
       Binary:             copilot
-      Template:           docker.io/sbx/copilot@sha256:befc4266...
+      Template:           docker.io/sbx/copilot@sha256:6bc628fe...
       Run Options:        --yolo
       Arguments:
         model:            Copilot model to use (settings.json `model`); empty keeps the CLI default (default "", matching ^[A-Za-z0-9._/:-]*$)
@@ -117,7 +117,7 @@ Run the commands of this module from the root of the repository.
         - xhigh
         - max
     sandbox:
-      image: docker.io/sbx/copilot@sha256:befc4266...
+      image: docker.io/sbx/copilot@sha256:6bc628fe...
       entrypoint:
       - copilot
       command:
@@ -130,7 +130,7 @@ Run the commands of this module from the root of the repository.
     ```
 
 > [!NOTE]
-> `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` v0.55 prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
+> `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` v0.56 prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
 
 It's a small file, and it tells you a lot about the sandboxes you'll use in this lab:
 
@@ -171,7 +171,7 @@ The kits that come with Docker Sandboxes, agents and mixins alike, are published
 
 You'll add the `sbx/scout-cli` mixin with `--kit sbx/scout-cli` in [MCP servers](10-mcp-servers.md#compare-the-images-with-docker-scout), to compare images with Docker Scout.
 
-So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:befc4266...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see [Build your own kit](#build-your-own-kit)).
+So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:6bc628fe...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see [Build your own kit](#build-your-own-kit)).
 
 If you have the Docker CLI on your host, you can see it for yourself (optional):
 
@@ -182,14 +182,14 @@ docker buildx imagetools inspect sbx/copilot:latest
 ```none id=host
 Name:      docker.io/sbx/copilot:latest
 MediaType: application/vnd.oci.image.index.v1+json
-Digest:    sha256:befc4266f0f20cfc9e7f4a1e2f09023284221060ea319e1def3c8f41eae51cfd
+Digest:    sha256:6bc628feb51f664111b3bb6947488dacf21b95c6df0e41cb817950487c01b83b
 
 Manifests:
-  Name:        docker.io/sbx/copilot:latest@sha256:12637858...
+  Name:        docker.io/sbx/copilot:latest@sha256:fa4d36b7...
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/arm64
   ...
-  Name:        docker.io/sbx/copilot:latest@sha256:b06d3704...
+  Name:        docker.io/sbx/copilot:latest@sha256:54d066f7...
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/amd64
   ...
