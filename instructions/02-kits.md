@@ -285,9 +285,6 @@ It declares two capabilities: a **lifecycle** hook that runs once when the sandb
 
 You'll add this kit to every sandbox your agents work in, from [Agent sandbox](04-first-sandbox.md) on.
 
-> [!NOTE]
-> A mixin is added **when the sandbox is created**, with `sbx create --kit`, as the lab does. Older guides add one to an existing sandbox with `sbx kit add`: that command is deprecated since `sbx` v0.56, and will go away.
-
 To share a kit, publish it in a Git repository or an OCI registry (`sbx kit push`). Remote kits are only installed from trusted publishers: `sbx` checks each reference against the `kit.allowedSources` setting (see `sbx settings get kit.allowedSources`). For example, if you published this kit in your own GitHub repository, someone using it as `--kit "git+https://github.com/<YOUR-GITHUB-USERNAME>/<REPOSITORY>.git#dir=kits/devboard"` must first allow `github.com/<YOUR-GITHUB-USERNAME>/` there.
 
 ## A kit with its own image: Trivy
