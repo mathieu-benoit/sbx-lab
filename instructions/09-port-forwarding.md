@@ -91,7 +91,7 @@ graph LR
     With `HOST_PORT:SANDBOX_PORT`, it removes that one mapping. With only the sandbox port (`sbx port unpublish quickstart 8000`), it removes every host port mapped to it. Publish it again with `sbx port publish quickstart 8000:8000` before you move on: the frontend needs it.
 
 > [!NOTE]
-> Older guides use `sbx ports <SANDBOX> --publish` and `--unpublish`. That command still works in `sbx` v0.55 but is deprecated, and prints a warning telling you to use `sbx port` instead.
+> Older guides use `sbx ports <SANDBOX> --publish` and `--unpublish`. That command still works in `sbx` v0.56 but is deprecated, and prints a warning telling you to use `sbx port` instead.
 
 > [!IMPORTANT]
 > Services inside the sandbox must listen on `0.0.0.0`, not `127.0.0.1`. Many development servers default to `127.0.0.1`, which is why the prompt in the previous module explicitly asks the agent to bind to `0.0.0.0`.

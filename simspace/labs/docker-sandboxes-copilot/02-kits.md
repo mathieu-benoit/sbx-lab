@@ -65,7 +65,7 @@ Then the kit's declaration itself:
 sbx kit inspect sbx/copilot --format yaml
 ```
 
-> **Note:** `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` v0.55 prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
+> **Note:** `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` v0.56 prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
 
 It's a small file, and it tells you a lot about the sandboxes you'll use in this lab:
 
@@ -106,7 +106,7 @@ The kits that come with Docker Sandboxes, agents and mixins alike, are published
 
 You'll add the `sbx/scout-cli` mixin with `--kit sbx/scout-cli` in *MCP servers*, to compare images with Docker Scout.
 
-So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:befc4266...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see *Build your own kit*).
+So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:6bc628fe...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see *Build your own kit*).
 
 If you have the Docker CLI on your host, you can see it for yourself (optional):
 
@@ -153,6 +153,8 @@ sbx kit inspect ./project/kits/devboard
 ```
 
 You'll add this kit to every sandbox your agents work in, from *Agent sandbox* on.
+
+> **Note:** A mixin is added **when the sandbox is created**, with `sbx create --kit`, as the lab does. Older guides add one to an existing sandbox with `sbx kit add`: that command is deprecated since `sbx` v0.56, and will go away.
 
 To share a kit, publish it in a Git repository or an OCI registry (`sbx kit push`). Remote kits are only installed from trusted publishers: `sbx` checks each reference against the `kit.allowedSources` setting.
 

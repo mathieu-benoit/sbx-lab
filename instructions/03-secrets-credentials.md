@@ -65,7 +65,7 @@ graph LR
     > If you already stored a global `github` or `copilot` secret for other work, these commands **replace** it, and the cleanup at the end of the lab removes it. Check with `sbx secret ls` first.
 
     > [!IMPORTANT]
-    > Global secrets are injected when a sandbox is **created**; they cannot be added retroactively to an existing sandbox. A sandbox-scoped secret (set with `--sandbox <name>`) can be added at any time and takes precedence over the global value for that sandbox.
+    > Global secrets are injected when a sandbox is **created**; they cannot be added retroactively to an existing sandbox. A sandbox-scoped secret (set with `--sandbox <name>`) can be added at any time and takes precedence over the global value for that sandbox. Since `sbx` v0.56, `sbx secret set` warns you when no sandbox has that name, which usually means a typo.
 
     > [!NOTE]
     > `gh auth token` requires that you are signed in with `gh auth login` and that the account has access to GitHub Copilot (see the [prerequisites](00-prerequisites.md)). You can also run `sbx secret set github` without `--command` to be prompted for a token instead.
