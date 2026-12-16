@@ -148,7 +148,7 @@ Before you hand this sandbox to an agent that runs without asking for confirmati
     The workspace has the same path as on your host (on Windows, written Linux-style: `C:\Users\you\...` becomes `/c/Users/you/...`). But the home folder is the agent's own (`/home/agent`), not yours: shell and Git settings, but no `.ssh` keys, no cloud credentials, none of your other projects.
 
     > [!TIP]
-    > Since `sbx` v0.56, every sandbox also gets `IS_SANDBOX=1`, `SANDBOX_NAME`, `SANDBOX_ID` and `WORKSPACE_DIR`, and uses your host's time zone. A script or an agent can read them to know that it runs in a sandbox: `sbx exec quickstart sh -c 'env | grep -E "SANDBOX|WORKSPACE_DIR"'`.
+    > Every sandbox also gets `IS_SANDBOX=1`, `SANDBOX_NAME`, `SANDBOX_ID` and `WORKSPACE_DIR`, and uses your host's time zone. A script or an agent can read them to know that it runs in a sandbox: `sbx exec quickstart sh -c 'env | grep -E "SANDBOX|WORKSPACE_DIR"'`.
 
 3. **It can't send your code anywhere you didn't allow.** Imagine that a malicious instruction, hidden in a README or an issue, convinced the agent to upload a file to a paste site. Try it yourself:
 

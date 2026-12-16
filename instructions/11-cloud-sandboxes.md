@@ -87,7 +87,7 @@ Kits, `--kit-arg`, `sbx exec` and the agents themselves work the same way.
     The `CONNECTION` section should show `✓ Authentication — authenticated`, `✓ Cloud API — reachable` and `✓ Cloud entitlement — subscribed`. Without a subscription, it shows `✗ Cloud entitlement — no Docker Agentic Platform subscription`: read the module through instead.
 
     > [!NOTE]
-    > Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy. If your organization doesn't have Docker Sandboxes, `sbx` uses your personal account instead, and says so before each command's output: `info: using your personal account for cloud sandboxes: <organization> doesn't have Docker Sandboxes`.
+    > If you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy. If your organization doesn't have Docker Sandboxes, `sbx` uses your personal account instead, and says so before each command's output: `info: using your personal account for cloud sandboxes: <organization> doesn't have Docker Sandboxes`.
 
 2. List your cloud sandboxes:
 
@@ -126,7 +126,7 @@ That one secret is enough for Copilot: in the cloud, it covers both `GH_TOKEN` a
 
 The cloud has its own policy: the Locked Down policy and the rules from the [network policies](01-network-policies.md) module stay on your machine. It has two scopes: your **account**, whose default your cloud sandboxes start from, and each **sandbox**.
 
-Since `sbx` v0.55, the account scope is stored in your **Docker governance policy**, which you can also manage at [app.docker.com](https://app.docker.com). According to the release notes, that policy also applies to your local sandboxes.
+The account scope is stored in your **Docker governance policy**, which you can also manage at [app.docker.com](https://app.docker.com). According to the release notes, that policy also applies to your local sandboxes.
 
 1. Look at your account's policy:
 
@@ -139,7 +139,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     No allow or deny rules
     ```
 
-    Yours may show another default, or rules, if you or your organization set them. The first time you run a cloud policy command with `sbx` v0.55, it moves your existing cloud policy to the governance policy and says so before the list: `Your cloud network policy was written to your Docker governance policy`, followed by `Before:` and `Now:` lines. If it finds a conflict, it reports it, for you to resolve.
+    Yours may show another default, or rules, if you or your organization set them. If you used cloud sandboxes before their policy moved to Docker governance, the first cloud policy command you run moves your existing cloud policy to the governance policy and says so before the list: `Your cloud network policy was written to your Docker governance policy`, followed by `Before:` and `Now:` lines. If it finds a conflict, it reports it, for you to resolve.
 
 2. Set the account's default to `deny-all`, the cloud's equivalent of the Locked Down policy:
 
@@ -159,7 +159,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     > [!WARNING]
     > This changes your Docker governance policy: the default for **all** the cloud sandboxes of your Docker account, not only this lab's, and, according to the release notes, for your local sandboxes too. If you already use sandboxes for other work, check the output of the previous step first. Add `--sandbox <name>` to set the default of one sandbox only.
 
-3. Your sandbox's own policy adds to this default: the rules its **kits** declare, and the ones you add for it, with `--allow-network` or `--deny-network` on `sbx --cloud create`, or later with `--sandbox <name>`. You'll check them once the sandbox exists. Since `sbx` v0.56, these options also work when your policy is managed by Docker governance, for organization members too (for a sandbox created with `sbx` v0.56 or later).
+3. Your sandbox's own policy adds to this default: the rules its **kits** declare, and the ones you add for it, with `--allow-network` or `--deny-network` on `sbx --cloud create`, or later with `--sandbox <name>`. You'll check them once the sandbox exists. These options also work when your policy is managed by Docker governance, for organization members too.
 
 ## Create a cloud sandbox
 
@@ -171,7 +171,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
 
     - There's **no `.`** at the end: a cloud sandbox has no workspace to mount, and passing a path is an error.
     - `--ttl 1h --on-timeout stop`: the sandbox stops after an hour unless you extend it. You'll come back to this below.
-    - No size: the default is 2 CPUs and 4 GiB, the `small` size. Since `sbx` v0.57, you choose a size by name with `--type`: the paid sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB), and `--type included` uses the allocation that comes with your account. `--type` can't be combined with `--cpus` or `--memory`.
+    - No size: the default is 2 CPUs and 4 GiB, the `small` size. You choose a size by name with `--type`: the paid sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB), and `--type included` uses the allocation that comes with your account. `--type` can't be combined with `--cpus` or `--memory`.
     - On a Mac with Apple silicon, add `--platform linux/arm64`: moving the sandbox to your machine, later in this module, needs the same CPU architecture on both sides.
 
     The first time, it takes about 3 minutes: `sbx` builds the kit's image and uploads it as a cloud template. The output ends with:
@@ -271,7 +271,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     ```
 
     > [!NOTE]
-    > `sbx --cloud policy allow network <host>` without `--sandbox` changes your **account** policy, your Docker governance policy, which applies to all your cloud sandboxes (and, since `sbx` v0.55, to your local ones). Prefer `--sandbox`, or `--allow-network` on `sbx --cloud create`. The cloud policy is network-only: HTTP method and path rules aren't supported.
+    > `sbx --cloud policy allow network <host>` without `--sandbox` changes your **account** policy, your Docker governance policy, which applies to all your cloud sandboxes (and to your local ones). Prefer `--sandbox`, or `--allow-network` on `sbx --cloud create`. The cloud policy is network-only: HTTP method and path rules aren't supported.
 
 ## Bring the code and put the agent to work
 
@@ -443,7 +443,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     Resuming started a new hour. A sandbox can live at most 24 hours from its creation (in our test; your account's limits decide). When its time runs out, `--on-timeout` decides what happens: `stop` (as here), `restart`, or `delete`.
 
     > [!TIP]
-    > Since `sbx` v0.57, `--ttl none` on `sbx --cloud create` runs a sandbox with no deadline, if your account allows it (it selects `--on-timeout stop`). It's billed until you stop or remove it, so don't forget it.
+    > `--ttl none` on `sbx --cloud create` runs a sandbox with no deadline, if your account allows it (it selects `--on-timeout stop`). It's billed until you stop or remove it, so don't forget it.
 
 ## Get the result and clean up
 

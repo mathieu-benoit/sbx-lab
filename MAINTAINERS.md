@@ -11,6 +11,7 @@ This repository is the **Docker Sandboxes with GitHub Copilot Lab**: a guided la
 - The lab depends on the app's **intentional bugs**. Do not "fix" them in `main`: pagination (`backend/app/routers/issues.py`), `updated_at` (`backend/app/models.py`), search (501) and the notification stub. See [`project/README.md`](project/README.md#known-issues).
 - Expected baseline of `cd project/backend && pytest -v`: **3 failed, 16 passed, 1 xfailed** (measured on 2026-11-30). The `project-ci` workflow checks exactly which tests fail.
 - After the exercises are completed, all tests pass (24 passed after merging the three agents, including the search test and the notification tests the agent adds).
+- No version-specific wording in `instructions/` or `simspace/` ("Since `sbx` v0.5x…", upgrade steps, behaviour of older versions): most attendees install `sbx` for the first time. Describe the current behaviour only, and keep the version history in this file. The one exception is the tested version in module 00.
 - Dependency bumps (Dependabot) are the main risk: check that `project-ci` is green, and run the whole lab once before each session.
 
 ## `sbx` CLI facts (checked against `sbx` v0.55 and v0.57, spot-checked with v0.56, and the [docs](https://docs.docker.com/ai/sandboxes/))

@@ -130,7 +130,7 @@ Run the commands of this module from the root of the repository.
     ```
 
 > [!NOTE]
-> `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` v0.57 prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
+> `sbx kit inspect` shows a kit as `sbx` reads it, not its source file. `sbx` prints a workload as `Kind: sandbox`, with a `sandbox:` block for its image, entrypoint and command. In a v3 kit's source, these come from the Dockerfile next to the `kind: workload` descriptor: `FROM` sets the image, and `ENTRYPOINT` and `CMD` set the entrypoint and the default command.
 
 It's a small file, and it tells you a lot about the sandboxes you'll use in this lab:
 
