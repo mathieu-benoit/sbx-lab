@@ -309,7 +309,7 @@ Here are the hosts the lab needs, and the kit that brings each of them:
 Every host is on port 443 (HTTPS), except the `apt` repositories: the sandbox image reads `deb.debian.org` and `dhi.io` over plain HTTP, on port 80. `dhi.io` gets both ports, `:80` for its packages and `:443` for its image registry. A rule without a port would allow the host on any port.
 
 > [!NOTE]
-> Copilot also calls telemetry hosts, such as `telemetry.*.githubcopilot.com` and `cafe.github.com`, that no kit allows. They show as blocked in `sbx policy log`, and Copilot works without them.
+> Copilot also calls telemetry and experimentation hosts, such as `telemetry.*.githubcopilot.com`, `exp.*.githubcopilot.com` and `cafe.github.com`, that no kit allows. They show as blocked in `sbx policy log`, and Copilot works without them.
 
 > [!TIP]
 > If an agent later fails to download something, run `sbx policy log` to see the blocked host. Then allow it for that sandbox only, with `sbx policy allow network <host> --sandbox <name>`, or add it to the kit that needs it.

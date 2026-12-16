@@ -87,7 +87,7 @@ Kits, `--kit-arg`, `sbx exec` and the agents themselves work the same way.
     The `CONNECTION` section should show `✓ Authentication — authenticated`, `✓ Cloud API — reachable` and `✓ Cloud entitlement — subscribed`. Without a subscription, it shows `✗ Cloud entitlement — no Docker Agentic Platform subscription`: read the module through instead.
 
     > [!NOTE]
-    > Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy.
+    > Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy. If your organization doesn't have Docker Sandboxes, `sbx` uses your personal account instead, and says so before each command's output: `info: using your personal account for cloud sandboxes: <organization> doesn't have Docker Sandboxes`.
 
 2. List your cloud sandboxes:
 
@@ -171,7 +171,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
 
     - There's **no `.`** at the end: a cloud sandbox has no workspace to mount, and passing a path is an error.
     - `--ttl 1h --on-timeout stop`: the sandbox stops after an hour unless you extend it. You'll come back to this below.
-    - No `--cpus` or `--memory`: the default is 2 CPUs and 4 GiB, the `small` size. Sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB).
+    - No size: the default is 2 CPUs and 4 GiB, the `small` size. Since `sbx` v0.57, you choose a size by name with `--type`: the paid sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB), and `--type included` uses the allocation that comes with your account. `--type` can't be combined with `--cpus` or `--memory`.
     - On a Mac with Apple silicon, add `--platform linux/arm64`: moving the sandbox to your machine, later in this module, needs the same CPU architecture on both sides.
 
     The first time, it takes about 3 minutes: `sbx` builds the kit's image and uploads it as a cloud template. The output ends with:
@@ -440,7 +440,10 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     Expires in 1h29m (MAX remaining: 23h58m).
     ```
 
-    Resuming started a new hour. A sandbox can live at most 24 hours from its creation. When its time runs out, `--on-timeout` decides what happens: `stop` (as here), `restart`, or `delete`.
+    Resuming started a new hour. A sandbox can live at most 24 hours from its creation (in our test; your account's limits decide). When its time runs out, `--on-timeout` decides what happens: `stop` (as here), `restart`, or `delete`.
+
+    > [!TIP]
+    > Since `sbx` v0.57, `--ttl none` on `sbx --cloud create` runs a sandbox with no deadline, if your account allows it (it selects `--on-timeout stop`). It's billed until you stop or remove it, so don't forget it.
 
 ## Get the result and clean up
 

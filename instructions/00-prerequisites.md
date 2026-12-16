@@ -71,7 +71,10 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     sbx version
     ```
 
-    Expected output: a version string such as `sbx version v0.56.0 <commit> (build <id>)`. The lab was tested with v0.56.0; if your version is older, update `sbx` first.
+    Expected output: a version string such as `sbx version v0.57.0 <commit> (build <id>)`. The lab was tested with v0.57.0; if your version is older, update `sbx` first.
+
+    > [!NOTE]
+    > `sbx` v0.57 no longer reads the `SBX_NO_TELEMETRY` environment variable. If you set it to turn off usage analytics, save the setting instead, then restart the daemon: `sbx settings set telemetry.disabled true`, then `sbx daemon restart`. Until you do, `sbx` commands can fail.
 
 2. Sign in to Docker (skip this if you are already signed in):
 

@@ -150,7 +150,7 @@ Before switching DevBoard's Dockerfiles to the hardened images, measure what you
 
     The agent runs `scan-images` on the four images. For each one, the helper runs `trivy image --image-src remote --scanners vuln --vex repo`: Trivy reads the image straight from its registry and applies the VEX statements, which mark the CVEs that don't affect the image. The first scan also downloads Trivy's vulnerability database, about 130 MB, and the VEX statements.
 
-    The agent words its answer differently each time in the real lab, but the numbers come from Trivy, and they change as new vulnerabilities are published. Without the VEX statements, Trivy reports 235 for `python:3.12-slim` and 34 for `node:22-alpine`: it counts every published CVE that matches a package version, whether or not it affects the image.
+    The agent words its answer differently each time in the real lab, but the numbers come from Trivy, and they change as new vulnerabilities are published. Without the VEX statements, Trivy reports 264 for `python:3.12-slim` and 52 for `node:22-alpine`: it counts every published CVE that matches a package version, whether or not it affects the image.
 
     The agent may also point out that moving the backend from `python:3.12-slim` (Debian) to an Alpine image changes the C library (glibc to musl): check that the backend's Python packages still install and run before you switch.
 
@@ -200,15 +200,15 @@ Docker Scout is another way to measure the gain, with Docker's own image analysi
                        │       Analyzed Image        │    Comparison Image
     ───────────────────┼─────────────────────────────┼─────────────────────────────
      Target            │  dhi.io/python:3.12-alpine  │  python:3.12-slim
-       vulnerabilities │    0C     5H    12M     4L  │    0C     0H     6M    29L     1?
-                       │           +5     +6    -25     -1  │
-       size            │ 19 MB (-25 MB)              │ 43 MB
+       vulnerabilities │    0C     2H    13M     5L  │    0C     7H    11M    41L     7?
+                       │           -5     +2    -36     -7  │
+       size            │ 17 MB (-26 MB)              │ 43 MB
        packages        │ 48 (-76)                    │ 124
     ```
 
     In the real lab, the numbers change as new vulnerabilities are published, and the agent words its summary differently each time.
 
-    Read the counts, not just the totals. For Node, the hardened image removes the critical CVE and most of the high ones. For Python, Scout found fewer CVEs in total in the hardened image, but more high ones (5 against 0, one of them in `sqlite`, with no fix yet), while Trivy with the VEX statements found none. When two tools disagree like this, look at the CVEs themselves before you decide.
+    Read the counts, not just the totals. For Node, the hardened image removes the critical CVE and most of the high ones. For Python, it removes most of the high and low ones, but Scout still finds 2 high CVEs in the hardened image, while Trivy with the VEX statements found none. When two tools disagree like this, look at the CVEs themselves before you decide.
 
     Beyond the numbers, the comparison lists the packages each image adds or removes. The agent may point out that the hardened Node image has no npm or yarn: building the frontend needs a `-dev` variant in the build stage, as the note on variants above says.
 

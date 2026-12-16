@@ -74,7 +74,7 @@ Kits, `--kit-arg`, `sbx exec` and the agents themselves work the same way. Use *
     sbx --cloud diagnose
     ```
 
-    > **Note:** Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy.
+    > **Note:** Since `sbx` v0.56, if you're signed in as a member of a Docker organization, every `sbx --cloud` command targets your **organization** automatically, with its sandboxes, secrets and governance policy. If your organization doesn't have Docker Sandboxes, `sbx` uses your personal account instead, and says so before each command's output.
 
 2. List your cloud sandboxes. `sbx ls` still lists `quickstart` and the others, but `--cloud` switches the whole command to the cloud backend, with its own sandboxes, secrets, network policy and templates:
 
@@ -128,7 +128,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
 
     - There's **no `.`** at the end: a cloud sandbox has no workspace to mount, and passing a path is an error.
     - `--ttl 1h --on-timeout stop`: the sandbox stops after an hour unless you extend it.
-    - No `--cpus` or `--memory`: the default is 2 CPUs and 4 GiB, the `small` size. Sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB).
+    - No size: the default is 2 CPUs and 4 GiB, the `small` size. Since `sbx` v0.57, you choose a size by name with `--type`: the paid sizes go from `micro` (1 CPU, 2 GiB) to `xl` (16 CPUs, 32 GiB), and `--type included` uses the allocation that comes with your account. `--type` can't be combined with `--cpus` or `--memory`.
 
     In the real lab, the first time takes about 3 minutes: `sbx` builds the kit's image and uploads it as a cloud template.
 
@@ -271,7 +271,7 @@ Since `sbx` v0.55, the account scope is stored in your **Docker governance polic
     curl https://8000-01jcloudlab7x4k2m9qv3t8hz5r.sbx.sandboxes-cloud.docker.com/health
     ```
 
-3. Check how long the sandbox has left (resuming started a new hour), and give it 30 more minutes. A sandbox can live at most 24 hours from its creation; when its time runs out, `--on-timeout` decides: `stop` (as here), `restart`, or `delete`:
+3. Check how long the sandbox has left (resuming started a new hour), and give it 30 more minutes. A sandbox can live at most 24 hours from its creation (in our test; your account's limits decide), and since `sbx` v0.57, `--ttl none` on `sbx --cloud create` runs one with no deadline, if your account allows it; when its time runs out, `--on-timeout` decides: `stop` (as here), `restart`, or `delete`:
 
     ```bash id=host terminal-id=t2
     sbx --cloud ttl devboard-cloud
