@@ -139,7 +139,7 @@ The account scope is stored in your **Docker governance policy**, which you can 
     No allow or deny rules
     ```
 
-    Yours may show another default, or rules, if you or your organization set them. If you used cloud sandboxes before their policy moved to Docker governance, the first cloud policy command you run moves your existing cloud policy to the governance policy and says so before the list: `Your cloud network policy was written to your Docker governance policy`, followed by `Before:` and `Now:` lines. If it finds a conflict, it reports it, for you to resolve.
+    Yours may show another default, or rules, if you or your organization set them.
 
 2. Set the account's default to `deny-all`, the cloud's equivalent of the Locked Down policy:
 

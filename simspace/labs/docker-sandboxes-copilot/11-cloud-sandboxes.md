@@ -102,7 +102,7 @@ The cloud has its own policy: the Locked Down policy and the rules from the *Net
 
 The account scope is stored in your **Docker governance policy**, which you can also manage at [app.docker.com](https://app.docker.com). According to the release notes, that policy also applies to your local sandboxes.
 
-1. Look at your account's policy. In the real lab, yours may show another default, or rules, if you or your organization set them. If you used cloud sandboxes before their policy moved to Docker governance, the first cloud policy command you run moves your existing cloud policy to the governance policy and says so before the list: `Your cloud network policy was written to your Docker governance policy`, followed by `Before:` and `Now:` lines:
+1. Look at your account's policy. In the real lab, yours may show another default, or rules, if you or your organization set them:
 
     ```bash id=host terminal-id=t2
     sbx --cloud policy ls

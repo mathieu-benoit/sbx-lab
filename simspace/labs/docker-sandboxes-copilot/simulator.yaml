@@ -69,7 +69,6 @@ state:
     port: false
     report: false
     local: false              # devboard-local, the copy sbx move brought to your machine
-    policyMigrated: false     # sbx v0.55 moved the account policy to Docker governance
 
 settings:
   pace:
@@ -261,22 +260,7 @@ scenarios:
       stderr: ["curl: (56) CONNECT tunnel failed, response 403"]
       exit: 56
 
-  # `sbx --cloud policy ls` with no sandbox: the account's policy. The first cloud
-  # policy command with sbx v0.55 moves it to the Docker governance policy.
-  - id: cloud-policy-ls-account-migrate
-    when:
-      command: [sbx, ls]
-      args: { --cloud: "policy", 0: false }
-      state: { cloud.policyMigrated: false }
-    then:
-      state: { cloud.policyMigrated: true }
-      output:
-        - "Your cloud network policy was written to your Docker governance policy, which you manage at https://app.docker.com"
-        - "  Before:  none"
-        - "  Now:     deny-all"
-        - "  Default:  deny-all"
-        - "No allow or deny rules"
-
+  # `sbx --cloud policy ls` with no sandbox: the account's policy.
   - id: cloud-policy-ls-account
     when:
       command: [sbx, ls]
