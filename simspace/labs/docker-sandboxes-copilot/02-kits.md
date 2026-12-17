@@ -106,7 +106,7 @@ The kits that come with Docker Sandboxes, agents and mixins alike, are published
 
 You'll add the `sbx/scout-cli` mixin with `--kit sbx/scout-cli` in *MCP servers*, to compare images with Docker Scout.
 
-So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:acf84356...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see *Build your own kit*).
+So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:27c9e53b...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see *Build your own kit*).
 
 If you have the Docker CLI on your host, you can see it for yourself (optional):
 

@@ -75,7 +75,7 @@ Run the commands of this module from the root of the repository.
       Display:            GitHub Copilot
       Description:        GitHub Copilot CLI, GitHub's agentic coding CLI.
       Binary:             copilot
-      Template:           docker.io/sbx/copilot@sha256:acf84356...
+      Template:           docker.io/sbx/copilot@sha256:27c9e53b...
       Run Options:        --yolo
       Arguments:
         model:            Copilot model to use (settings.json `model`); empty keeps the CLI default (default "", matching ^[A-Za-z0-9._/:-]*$)
@@ -117,7 +117,7 @@ Run the commands of this module from the root of the repository.
         - xhigh
         - max
     sandbox:
-      image: docker.io/sbx/copilot@sha256:acf84356...
+      image: docker.io/sbx/copilot@sha256:27c9e53b...
       entrypoint:
       - copilot
       command:
@@ -171,7 +171,7 @@ The kits that come with Docker Sandboxes, agents and mixins alike, are published
 
 You'll add the `sbx/scout-cli` mixin with `--kit sbx/scout-cli` in [MCP servers](10-mcp-servers.md#compare-the-images-with-docker-scout), to compare images with Docker Scout.
 
-So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:acf84356...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see [Build your own kit](#build-your-own-kit)).
+So the `image` you saw in the kit, `docker.io/sbx/copilot@sha256:27c9e53b...`, is the image on [hub.docker.com/r/sbx/copilot](https://hub.docker.com/r/sbx/copilot), pinned by the digest of its image index. Kits are distributed, versioned, pinned and cached like images, through the same registries, which is also how you can share your own kits, with `sbx kit push` (see [Build your own kit](#build-your-own-kit)).
 
 If you have the Docker CLI on your host, you can see it for yourself (optional):
 
@@ -182,16 +182,16 @@ docker buildx imagetools inspect sbx/copilot:latest
 ```none id=host
 Name:      docker.io/sbx/copilot:latest
 MediaType: application/vnd.oci.image.index.v1+json
-Digest:    sha256:acf84356c1742efe53ee0f9160c94dabc9a261d917141552be6b39470bf05166
+Digest:    sha256:27c9e53b1fe30ee0dab3c2da650a64d80a99aca0edf9c27abcdc1fc165d60b98
 
 Manifests:
-  Name:        docker.io/sbx/copilot:latest@sha256:34fc8ff8...
-  MediaType:   application/vnd.oci.image.manifest.v1+json
-  Platform:    linux/arm64
-  ...
-  Name:        docker.io/sbx/copilot:latest@sha256:7d66fd00...
+  Name:        docker.io/sbx/copilot:latest@sha256:1efbe898...
   MediaType:   application/vnd.oci.image.manifest.v1+json
   Platform:    linux/amd64
+  ...
+  Name:        docker.io/sbx/copilot:latest@sha256:a848adb6...
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
   ...
 ```
 

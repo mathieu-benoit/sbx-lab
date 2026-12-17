@@ -134,13 +134,13 @@ graph LR
     The agent reads both Dockerfiles, calls `dhi` tools such as `dhi_get_repository` (Copilot lists them with the gateway's prefix, `mcp-gateway-dhi_get_repository`), and suggests the hardened Python 3.12 Alpine image for the backend and the hardened Node 22 Alpine image for the frontend, each with its CVE count. The prompt asks for Alpine even for the backend, whose `python:3.12-slim` is based on Debian: the Alpine hardened images are smaller and have fewer packages that can carry CVEs. The exact tags it names vary from one run to the next (`3.12-alpine3.24`, for example), and it may drop the registry (`dhi/python:3.12-alpine`): the images you scan below are `dhi.io/python:3.12-alpine` and `dhi.io/node:22-alpine`. If it says that it has no `dhi` tools, see [Troubleshooting](troubleshooting.md).
 
     > [!WARNING]
-    > At the time of writing, the sandbox's MCP gateway doesn't get the DHI server's tools: `sbx inspect dhi` shows `MCP servers: -`, and the agent answers that the `dhi` server exposes no tools, or that its `dhi` tool calls fail with `connection closed`. `sbx create` can also take several minutes while the gateway waits for the server. The problem is between the gateway and the DHI server, not in your setup. If you hit it, skip to [Scan the images before and after](#scan-the-images-before-and-after): its prompts name the images, and the `dhi` sandbox's kits work.
+    > At the time of writing, the sandbox's MCP gateway doesn't get the DHI server's tools: `sbx create` pauses about 2 minutes after its install commands while the gateway waits for the server, then the agent answers that the `dhi` server exposes no tools, or its `dhi` tool calls fail with `connection closed`. `sbx inspect dhi` may still list `dhi` under `MCP servers`. Copilot may then look the images up another way (the GitHub API, Docker Scout), which costs more AI Credits. The problem is between the gateway and the DHI server, not in your setup. If you hit it, skip to [Scan the images before and after](#scan-the-images-before-and-after): its prompts name the images, and the `dhi` sandbox's kits work.
 
     > [!NOTE]
     > Most hardened images come in two variants. The **runtime** image is minimal: no shell, no package manager. The **`-dev`** variant adds them (pip, npm, a shell…) for building, and is meant for the build stage of a multi-stage Dockerfile. Because DevBoard's Dockerfiles install packages, an agent left to choose tends to pick the `-dev` variants, which is why the prompt asks for the runtime image. The difference shows in a scan of the Debian-based images: `dhi.io/python:3.12-debian13-dev` had 414 vulnerabilities in our test, against 54 for `dhi.io/python:3.12`.
 
     > [!NOTE]
-    > The CVE counts the agent reports come from the DHI catalog's scan summary (read through the MCP server), so they won't match the Trivy numbers below, which come from scanning the images yourself with Trivy's database and the VEX statements. For example, the catalog reported 8 CVEs, 3 of them high, for `dhi.io/python:3.12-alpine` in our test (Python 3.12.16 on Alpine 3.24), while the Trivy scan below finds 0. Two scanners, two data sources, two sets of numbers: compare the hardened image with the original within one source, not across them.
+    > The CVE counts the agent reports come from the DHI catalog's scan summary (read through the MCP server), so they won't match the Trivy numbers below, which come from scanning the images yourself with Trivy's database and the VEX statements. For example, the catalog reported 3 CVEs, none of them high, for `dhi.io/python:3.12-alpine` in our test (Python 3.12.16 on Alpine 3.24), while the Trivy scan below finds 0 and Docker Scout 12. Two scanners, two data sources, two sets of numbers: compare the hardened image with the original within one source, not across them.
 
     > [!IMPORTANT]
     > The DHI server also has tools that change things (creating and removing mirrors in your Docker organization). The prompt only asks the agent to look things up, and to list the tools it called: check that list.
@@ -179,13 +179,13 @@ Before switching DevBoard's Dockerfiles to the hardened images, measure what you
     ```none id=sandbox
     | Image                     | Vulnerabilities | Critical | High |
     |---------------------------|-----------------|----------|------|
-    | python:3.12-slim          | 156             | 0        | 27   |
+    | python:3.12-slim          | 154             | 0        | 27   |
     | dhi.io/python:3.12-alpine | 0               | 0        | 0    |
-    | node:22-alpine            | 43              | 1        | 30   |
+    | node:22-alpine            | 46              | 1        | 30   |
     | dhi.io/node:22-alpine     | 0               | 0        | 0    |
     ```
 
-    Without the VEX statements, Trivy reports 264 for `python:3.12-slim` and 52 for `node:22-alpine`: it counts every published CVE that matches a package version, whether or not it affects the image.
+    Without the VEX statements, Trivy reports 264 for `python:3.12-slim` and 55 for `node:22-alpine`: it counts every published CVE that matches a package version, whether or not it affects the image.
 
     The agent may also point out that moving the backend from `python:3.12-slim` (Debian) to an Alpine image changes the C library (glibc to musl): check that the backend's Python packages still install and run before you switch.
 
@@ -231,8 +231,8 @@ The scanner read the images, not your machine: the agent ran it inside its sandb
                        │       Analyzed Image        │    Comparison Image
     ───────────────────┼─────────────────────────────┼─────────────────────────────
      Target            │  dhi.io/python:3.12-alpine  │  python:3.12-slim
-       vulnerabilities │    0C     2H    13M     5L  │    0C     7H    11M    41L     7?
-                       │           -5     +2    -36     -7  │
+       vulnerabilities │    0C     0H     8M     4L  │    2C     7H    15M    41L     1?
+                       │    -2     -7     -7    -37     -1  │
        size            │ 17 MB (-26 MB)              │ 43 MB
        packages        │ 48 (-76)                    │ 124
     ```
@@ -242,12 +242,12 @@ The scanner read the images, not your machine: the agent ran it inside its sandb
     ```none id=sandbox
     |                           | python:3.12-slim | dhi.io/python:3.12-alpine | node:22-alpine | dhi.io/node:22-alpine |
     |---------------------------|------------------|---------------------------|----------------|-----------------------|
-    | Vulnerabilities (C/H/M/L) | 0/7/11/41        | 0/2/13/5                  | 1/34/16/1      | 0/4/13/1              |
+    | Vulnerabilities (C/H/M/L) | 2/7/15/41        | 0/0/8/4                   | 1/34/16/1      | 0/4/13/1              |
     | Size                      | 43 MB            | 17 MB (-26 MB)            | 62 MB          | 38 MB (-24 MB)        |
     | Packages                  | 124              | 48 (-76)                  | 212            | 11 (-201)             |
     ```
 
-    Read the counts, not just the totals. For Node, the hardened image removes the critical CVE and most of the high ones. For Python, it removes most of the high and low ones, but Scout still finds 2 high CVEs in the hardened image, while Trivy with the VEX statements found none. When two tools disagree like this, look at the CVEs themselves before you decide.
+    Read the counts, not just the totals. For Node, the hardened image removes the critical CVE and most of the high ones. For Python, it removes every critical and high one (2 critical and 7 high in `python:3.12-slim`), but Scout still finds 12 medium and low CVEs in the hardened image, where Trivy with the VEX statements finds none. When two tools disagree like this, look at the CVEs themselves before you decide.
 
     Beyond the numbers, the comparison lists the packages each image adds or removes. The agent may point out that the hardened Node image has no npm or yarn: building the frontend needs a `-dev` variant in the build stage, as the note on variants above says.
 
