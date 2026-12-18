@@ -17,10 +17,11 @@ Run `sbx diagnose` first: it checks the most common installation problems.
 
 | Problem | Solution |
 |---------|----------|
+| On Windows, `sbx` fails with `failed to start backend` and `containerd.sock.ttrpc: The file cannot be accessed by the system` | The daemon can't start from the terminal you're in, for example after you sign in again with `sbx login`. Open a new PowerShell window and run any `sbx` command there, such as `sbx ls`: it starts the daemon, and your other terminals work again. |
 | `sbx create` fails on Linux and mentions `/dev/kvm` | Sandboxes need KVM. Enable virtualization in your BIOS or VM settings, and make sure your user can open `/dev/kvm`: the error explains how to enable it. Then run `sbx diagnose`. |
 | `sbx create` or `sbx run` asks you to confirm using a directory, or refuses with no terminal, on Windows with WSL | The workspace is across the Windows/WSL boundary: a `\\wsl.localhost\...` path with `sbx.exe`, or `/mnt/c/...` with `sbx` in WSL. Clone the repository where `sbx` runs. |
 | `sbx create` fails because the sandbox name already exists | Remove the old sandbox with `sbx rm --force <name>` (see the names with `sbx ls`), then create it again. |
-| `sbx rm` fails with `sandbox '<name>' is running; stop it or re-run with --force` | Since `sbx` v0.55, `sbx rm` doesn't remove a running sandbox. Stop it first with `sbx stop <name>`, or add `--force`, which also skips the confirmation. |
+| `sbx rm` fails with `sandbox '<name>' is running; stop it or re-run with --force` | `sbx rm` doesn't remove a running sandbox. Stop it first with `sbx stop <name>`, or add `--force`, which also skips the confirmation. |
 | The agent can't install packages or reach a website | The lab runs with the **Locked Down** policy, so only the hosts allowed in *Network policies* are reachable. Check that those rules exist with `sbx policy ls`, then run `sbx policy log` to see which hosts were blocked. Allow what is needed with `sbx policy allow network <host>`, or use the **Network** panel of the TUI (`sbx`, then `Tab`). |
 | `sbx policy ls` shows policies whose `SOURCE` is not `local` | Your organization manages your sandbox policies and some exercises may be blocked. Use a personal Docker account or ask your administrator. |
 | The agent can't authenticate to GitHub or Copilot | Run `gh auth status`, then store the secrets again **before** creating the sandbox. Global secrets are injected at creation time, so recreate the sandbox if you added them afterwards. |
@@ -33,7 +34,7 @@ Run `sbx diagnose` first: it checks the most common installation problems.
 | A command in the sandbox prints `Approval required for <host>:<port>.` | The network policy blocked that host. If the lab needs it, allow it with `sbx policy allow network <host>`, or grant this one request with `sbx policy approval ls`. |
 | Windows PowerShell prints red `NativeCommandError` text after a command that worked | Windows PowerShell 5.1 shows anything a program writes to its error stream as an error. If the command's result is what you expected, ignore it. |
 | `sbx port ls` shows your ports as `○ inactive` | The sandbox is stopped. Run `sbx run --detach --name <name>`; the ports work again. |
-| `sbx run --detach` or `sbx exec` fails because a published port can't be bound | Another program on your machine uses that host port (for example `8000`). Since `sbx` v0.56, the error names the command to fix it: `sbx port unpublish <name> <sandbox-port>`, then publish it again on a free host port. Or stop the other program. |
+| `sbx run --detach` or `sbx exec` fails because a published port can't be bound | Another program on your machine uses that host port (for example `8000`). The error names the command to fix it: `sbx port unpublish <name> <sandbox-port>`, then publish it again on a free host port. Or stop the other program. |
 | A command with `&&` fails in Windows PowerShell | Windows PowerShell 5.1 doesn't support `&&`: run the two commands one after the other. |
 
 Still stuck? [Open an issue](https://github.com/mathieu-benoit/sbx-lab/issues) and include the output of `sbx version` and `sbx diagnose`.

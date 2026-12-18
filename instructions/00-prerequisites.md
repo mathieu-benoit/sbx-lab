@@ -71,7 +71,7 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     sbx version
     ```
 
-    Expected output: a version string such as `sbx version v0.56.0 <commit> (build <id>)`. The lab was tested with v0.56.0; if your version is older, update `sbx` first.
+    Expected output: a version string such as `sbx version v0.57.0 <commit> (build <id>)`. The lab was tested with v0.57.0.
 
 2. Sign in to Docker (skip this if you are already signed in):
 
@@ -124,7 +124,7 @@ Every exercise depends on `sbx` running correctly on your computer. **Do not ski
     You commit the agents' work locally during the lab, but you never push it, so you don't need a fork. Skip this step if you already have a clone, for example because you started this page with `./labspace-local/start.sh`: its terminal opens in the root of your clone.
 
     > [!TIP]
-    > On Windows with WSL, run `sbx` and clone the repository on the **same side**: `sbx.exe` with a clone in Windows, or `sbx` inside WSL with a clone in the Linux filesystem (`~/sbx-lab`). Since `sbx` v0.56, `sbx create` and `sbx run` stop and ask for confirmation when the workspace is across that boundary (a `\\wsl.localhost\...` path with `sbx.exe`, or `/mnt/c/...` with `sbx` in WSL), and refuse when there is no terminal to answer.
+    > On Windows with WSL, run `sbx` and clone the repository on the **same side**: `sbx.exe` with a clone in Windows, or `sbx` inside WSL with a clone in the Linux filesystem (`~/sbx-lab`). `sbx create` and `sbx run` stop and ask for confirmation when the workspace is across that boundary (a `\\wsl.localhost\...` path with `sbx.exe`, or `/mnt/c/...` with `sbx` in WSL), and refuse when there is no terminal to answer.
 
 6. From the root of the repository, download the two sandbox images the lab uses by creating, then removing, a sandbox of each kind:
 

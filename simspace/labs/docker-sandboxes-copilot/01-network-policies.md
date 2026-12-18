@@ -211,6 +211,6 @@ sbx policy check network api.github.com
 | `mirror.gcr.io`, `ghcr.io`, `raw.githubusercontent.com`, `codeload.github.com`… | Trivy's vulnerability database, and the VEX statements | The Trivy kit |
 | `api.dso.docker.com`, `api.scout.docker.com` | The Docker Scout service | Docker's Scout kit, `sbx/scout-cli` |
 
-Every host is on port 443 (HTTPS), except the `apt` repositories, read over plain HTTP on port 80. Copilot also calls telemetry hosts, such as `telemetry.*.githubcopilot.com` and `cafe.github.com`, that no kit allows: they show as blocked in `sbx policy log`, and Copilot works without them.
+Every host is on port 443 (HTTPS), except the `apt` repositories, read over plain HTTP on port 80. Copilot also calls telemetry and experimentation hosts, such as `telemetry.*.githubcopilot.com`, `exp.*.githubcopilot.com` and `cafe.github.com`, that no kit allows: they show as blocked in `sbx policy log`, and Copilot works without them.
 
 > **Tip:** if an agent later fails to download something, run `sbx policy log` to see the blocked host. Then allow it for that sandbox only, with `sbx policy allow network <host> --sandbox <name>`, or add it to the kit that needs it.
