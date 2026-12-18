@@ -119,6 +119,12 @@ This repository is the **Docker Sandboxes with GitHub Copilot Lab**: a guided la
 - Module 10 data: the DHI catalog (read from the host by calling `dhi.io/mcp` directly, `dhi_get_tag_definition` for `python/alpine-3.24/3.12` and `node/alpine-3.24/22`) reports 3 CVEs (0/0/2/1) for `dhi.io/python:3.12-alpine`, rebuilt on 2026-12-17, and 18 (0/4/13/1) for `dhi.io/node:22-alpine` (Node 22.24.0). Trivy with VEX: 154 (27 high), 0, 46 (1 critical, 30 high), 0; without VEX: 264 and 55. Scout: `python:3.12-slim` 2/7/15/41 (plus 1 unspecified), `dhi.io/python:3.12-alpine` **0/0/8/4** (no more high CVEs), `node:22-alpine` 1/34/16/1, `dhi.io/node:22-alpine` 0/4/13/1; sizes unchanged (17, 43, 38, 62 MB). Module 10's Scout paragraph changed again.
 - Kit port on 60002. `add-search` stopped before its fetch again (`sbx run --detach` fixed it).
 
+## DHI MCP server works again (`sbx` v0.57.0, 2026-12-18)
+
+- Same `sbx` build, so the fix is on the DHI server's side (or between the two). A throwaway `shell` sandbox with `--static-mcp dhi` was created in 44 s; the gateway logged `backend protocol era` (`era: modern`, `2026-07-28`) about 100 ms after connecting, with no 504 and no `failed to list tools`; its `tools/list` returned the ten `dhi_*` tools, and `dhi_get_tag_definition` answered at once and again 3 minutes later. The backend's `subscriptions/listen` stream still ends after 2 minutes (`backend session closed, will reconnect`), but cleanly, and the gateway reconnects in under a second without breaking calls.
+- End to end, module 10's exact `sbx create` (1m27s, gateway started in under a second) and prompt: Copilot called `mcp-gateway-dhi_get_repository` twice and answered with `dhi/python:3.12-alpine3.24` (3 CVEs, 0 high) and `dhi/node:22-alpine3.24` (18, 4 high), about 12 AI Credits.
+- Module 10's warning and the Troubleshooting sentences about it (lab and `simspace/`) are removed. The Troubleshooting row for an agent without `dhi` tools keeps its general advice.
+
 ## Roadmap ideas
 
 - Every agent sandbox of the lab is created with the DevBoard mixin: `quickstart` (module 04), the clone-mode sandboxes (module 07), `ports-demo` (module 09), `dhi` (module 10, for the registries its scanners read) and the cloud sandbox (module 11). `--clone` and `--kit` work together (tested).
